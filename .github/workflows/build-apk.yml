@@ -1,0 +1,38 @@
+
+name: Crear APK de KEHIO
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Descomprimir KEHIO
+        run: |
+          mkdir proyecto
+          unzip KEHIO-proyecto-Android.zip -d proyecto
+
+      - name: Compilar APK
+        run: |
+          cd proyecto
+          gradle assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KEHIO-APK
+          path: proyecto/app/build/outputs/apk/debug/app-debug.apk
